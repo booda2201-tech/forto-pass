@@ -1,6 +1,7 @@
 /* The unified sign-up / sign-in card: one Obsidian surface with a hairline. */
 .auth {
-  --fld-h: 3.9rem;
+  --fld-h: 3.1rem;
+  --lbl-h: 1.55rem;
   position: relative;
   padding: 0.85rem 0.85rem 0.95rem;
   border-radius: 1.5rem;
@@ -14,8 +15,8 @@
 }
 .auth__form {
   display: grid;
-  gap: 0.6rem;
-  margin-top: 0.85rem;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
 
   // The fields come in one after another each time the tab changes.
   > * {
@@ -108,17 +109,23 @@
     translate: -100% 0;
   }
 }
-/* Fields: the label sits inside the box and floats up once there is a value (saves a row each).
+/* Fields: the label sits on its own line above the box.
    16px text so iOS does not zoom in on focus. */
 .fld {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fld__input {
+  grid-row: 2;
 }
 
 .fld__input {
   display: block;
   width: 100%;
   height: var(--fld-h);
-  padding: 1.5rem 1rem 0.4rem;
+  padding: 0 1rem;
   border-radius: 1rem;
   border: 1px solid var(--m-hair);
   background: var(--m-surface-2);
@@ -170,7 +177,7 @@
 
 .fld__flag {
   position: absolute;
-  top: calc(var(--fld-h) / 2);
+  top: calc(var(--lbl-h) + var(--fld-h) / 2);
   left: 0.6rem;
   translate: 0 -50%;
   padding: 0.2rem 0.5rem;
@@ -211,11 +218,6 @@
     .fld__input--icon {
       padding-left: 2.6rem;
     }
-
-    .fld__label {
-      inset-inline-start: 0.8rem;
-      max-width: calc(100% - 1.6rem);
-    }
   }
 
   .fld__flag,
@@ -225,38 +227,26 @@
 }
 
 .fld__label {
-  position: absolute;
-  inset-inline-start: 1rem;
-  // Half the input's height (not 50% of the field: an error line below it would move the label).
-  top: calc(var(--fld-h) / 2);
-  max-width: calc(100% - 2rem);
+  grid-row: 1;
+  margin-bottom: 0.35rem;
+  padding-inline: 0.25rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  translate: 0 -50%;
-  font-size: 0.9375rem;
-  font-weight: 400;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2rem;
   color: var(--m-dim);
-  pointer-events: none;
-  transition:
-    top 0.2s var(--fp-ease),
-    translate 0.2s var(--fp-ease),
-    font-size 0.2s var(--fp-ease),
-    color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.fld__input:focus + .fld__label,
-.fld__input:not(:placeholder-shown) + .fld__label {
-  top: 0.45rem;
-  translate: 0 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
+// The label sits above the box (never inside it) and warms up while the field is in use.
+.fld__input:focus + .fld__label {
   color: var(--m-gold-soft);
 }
-
 .fld__eye {
   position: absolute;
-  top: calc(var(--fld-h) / 2 - 1.125rem);
+  top: calc(var(--lbl-h) + var(--fld-h) / 2 - 1.125rem);
   left: 0.4rem;
   display: grid;
   place-items: center;
@@ -288,12 +278,12 @@
 /* Short phones: tighter fields so the whole form clears the plan drawer. */
 @media (max-height: 700px) {
   .auth {
-    --fld-h: 3.5rem;
+    --fld-h: 2.9rem;
   }
 
   .auth__form {
-    gap: 0.45rem;
-    margin-top: 0.65rem;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
   }
 
   .auth__submit {
@@ -304,10 +294,10 @@
 /* Roomier fields where the screen has height to spare (the short-phone block above still wins below 700px). */
 @media (min-height: 800px) {
   .auth {
-    --fld-h: 4rem;
+    --fld-h: 3.25rem;
   }
 
   .auth__form {
-    gap: 0.7rem;
+    gap: 0.55rem;
   }
 }
