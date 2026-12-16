@@ -78,7 +78,7 @@
   font-weight: 400;
   color: var(--m-dim);
 
-  @media (max-height: 700px) {
+  @media (max-height: 839px) {
     display: none;
   }
 }
@@ -89,16 +89,22 @@
   }
 }
 
-/* The card takes whatever height is left over above the form and the drawer: it scales with the screen
-   (a real phone with the browser bar shows ~780-820px) and hides on short screens or while the keyboard
-   is up. 665px is roughly everything else stacked (header, title, form, drawer peek). */
+/* The card takes whatever height is left over above the form and the drawer, and hides on short screens
+   or while the keyboard is up. 675px is roughly everything else stacked (header, title, form, drawer peek).
+   Its text is sized for ~14rem and up, so on the tightest band (a real phone with the browser bar,
+   ~780-815px) it is scaled down as a whole instead of being squeezed. */
 .entry__card {
   display: none;
-  width: min(78%, 17rem, calc((100dvh - 665px) * 1.586));
+  width: min(78%, 17rem, calc((100dvh - 675px) * 1.586));
   margin: 0 auto 0.9rem;
   animation: fp-rise 0.7s 0.05s var(--fp-ease) both;
 
-  @media (min-height: 770px) {
+  @media (min-height: 780px) {
     display: block;
+  }
+
+  @media (min-height: 780px) and (max-height: 814px) {
+    width: 14rem;
+    zoom: 0.85;
   }
 }

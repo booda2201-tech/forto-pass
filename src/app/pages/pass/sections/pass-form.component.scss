@@ -1,6 +1,6 @@
 /* The unified sign-up / sign-in card: one Obsidian surface with a hairline. */
 .auth {
-  --fld-h: 3.25rem;
+  --fld-h: 3.9rem;
   position: relative;
   padding: 0.85rem 0.85rem 0.95rem;
   border-radius: 1.5rem;
@@ -118,7 +118,7 @@
   display: block;
   width: 100%;
   height: var(--fld-h);
-  padding: 1.2rem 1rem 0.3rem;
+  padding: 1.5rem 1rem 0.4rem;
   border-radius: 1rem;
   border: 1px solid var(--m-hair);
   background: var(--m-surface-2);
@@ -150,10 +150,10 @@
 }
 
 // Latin-script values (email, mobile number, password) keep their LTR typing direction,
-// and start at the left edge like any email field, instead of leaving a dead gap on that side.
+// but sit on the right edge so they line up with the Arabic label above them.
 .fld__input[dir='ltr'],
 .fld__input[dir='auto'] {
-  text-align: left;
+  text-align: right;
 }
 
 .fld__input--phone {
@@ -247,7 +247,7 @@
 
 .fld__input:focus + .fld__label,
 .fld__input:not(:placeholder-shown) + .fld__label {
-  top: 0.42rem;
+  top: 0.45rem;
   translate: 0 0;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -288,7 +288,7 @@
 /* Short phones: tighter fields so the whole form clears the plan drawer. */
 @media (max-height: 700px) {
   .auth {
-    --fld-h: 3rem;
+    --fld-h: 3.5rem;
   }
 
   .auth__form {
@@ -304,7 +304,7 @@
 /* Roomier fields where the screen has height to spare (the short-phone block above still wins below 700px). */
 @media (min-height: 800px) {
   .auth {
-    --fld-h: 3.5rem;
+    --fld-h: 4rem;
   }
 
   .auth__form {
