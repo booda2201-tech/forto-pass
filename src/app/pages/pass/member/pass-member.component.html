@@ -1,0 +1,56 @@
+﻿<section class="shell">
+  <main class="shell__main">
+    @if (tab() === 'card') {
+    <h1 class="shell__hello">
+      أهلاً،
+      <span>@if (state.firstName(); as name) { {{ name }} } @else { عضو فورتو }</span>
+    </h1>
+    }
+
+    @if (status() === 'suspended') {
+      <p class="fp-alert shell__note" role="status">اشتراكك موقوف مؤقتاً، فالمزايا مش هتتطبق لحد ما يرجع. كلم فرع فورتو لو محتاج تعرف السبب.</p>
+    } @else if (ended()) {
+      <div class="fp-alert fp-alert--info shell__note shell__renew" role="status">
+        <span>مدة اشتراكك خلصت. تقدر تبعت طلب اشتراك جديد ويتفعّل في الفرع.</span>
+        <button type="button" class="fp-btn fp-btn-brand" [disabled]="state.applying()" (click)="state.applyNow()">
+          @if (state.applying()) {
+            <span class="spinner" aria-hidden="true"></span>
+          }
+          قدّم طلب اشتراك جديد
+        </button>
+      </div>
+      @if (state.applyError(); as error) {
+        <p class="fp-alert shell__note" role="alert">{{ error }}</p>
+      }
+    }
+
+    @switch (tab()) {
+      @case ('card') {
+        <app-member-card />
+        <p class="shell__foot">الاستفادة من المزايا بتتسجّل من الكاشير في الفرع بعد ما يعمل سكان للكارت.</p>
+      }
+      @case ('benefits') {
+        <app-member-benefits-mobile />
+      }
+      @case ('usage') {
+        <app-member-usage-mobile />
+      }
+      @case ('account') {
+        <app-member-account />
+      }
+    }
+  </main>
+
+  <nav class="nav" aria-label="أقسام حسابك">
+    <div class="nav__in" [style.--idx]="activeIndex()">
+      @for (t of tabs; track t.id) {
+        <button type="button" class="nav__tab" [class.is-on]="tab() === t.id" [attr.aria-current]="tab() === t.id ? 'page' : null" (click)="select(t.id)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path [attr.d]="t.icon" />
+          </svg>
+          <span>{{ t.label }}</span>
+        </button>
+      }
+    </div>
+  </nav>
+</section>

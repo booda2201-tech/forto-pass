@@ -1,0 +1,24 @@
+<div class="grid gap-2">
+  @for (item of faq; track item.q; let i = $index) {
+    <div class="qa" [class.is-open]="open() === i">
+      <h4>
+        <button
+          type="button"
+          class="qa__q"
+          [id]="'faq-q-' + i"
+          [attr.aria-expanded]="open() === i"
+          [attr.aria-controls]="'faq-a-' + i"
+          (click)="toggle(i)"
+        >
+          <span>{{ item.q }}</span>
+          <span class="qa__icon" aria-hidden="true"></span>
+        </button>
+      </h4>
+      <div class="qa__a" [id]="'faq-a-' + i" role="region" [attr.aria-labelledby]="'faq-q-' + i" [attr.inert]="open() === i ? null : ''">
+        <div class="overflow-hidden">
+          <p>{{ item.a }}</p>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,231 @@
+.pending {
+  padding: 1.1rem 0.9rem 2rem;
+}
+
+.pending__col {
+  display: grid;
+  gap: 0.8rem;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+}
+
+.pending__card {
+  position: relative;
+  padding: 1.5rem 1.1rem 1.2rem;
+  border-radius: 1.5rem;
+  text-align: center;
+  background:
+    radial-gradient(80% 40% at 50% 0%, rgba(247, 147, 30, 0.07), transparent 70%),
+    var(--m-surface);
+  box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.9);
+  animation: pending-in 0.6s var(--fp-ease) both;
+}
+.pending__live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--fp-muted);
+
+  i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--fp-brand);
+    animation: pending-ping 2s ease-out infinite;
+  }
+}
+
+.pending__title {
+  margin-top: 0.8rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #fff;
+}
+
+.pending__lead {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  color: var(--fp-muted);
+}
+
+.pending__check {
+  width: 3.8rem;
+  height: 3.8rem;
+  margin-inline: auto;
+
+  circle {
+    stroke: var(--fp-brand);
+    stroke-width: 2;
+    stroke-dasharray: 151;
+    stroke-dashoffset: 151;
+    animation: draw 0.7s var(--fp-ease) 0.1s forwards;
+  }
+
+  path {
+    stroke: var(--fp-brand-soft);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 36;
+    stroke-dashoffset: 36;
+    animation: draw 0.45s var(--fp-ease) 0.65s forwards;
+  }
+}
+
+/* The number the cashier looks up: as big as it can be. */
+.pending__order {
+  margin: 1.1rem 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1.1rem;
+  border: 1px dashed rgba(247, 147, 30, 0.4);
+  background: rgba(247, 147, 30, 0.06);
+
+  span {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #a1a1aa;
+  }
+
+  strong {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-size: clamp(2.2rem, 12vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.05em;
+  }
+}
+
+.pending__list {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.4rem;
+  text-align: start;
+
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.9rem;
+    border-radius: 0.8rem;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.88rem;
+  }
+
+  dt {
+    color: #8b8b93;
+  }
+
+  dd {
+    font-weight: 700;
+    color: #fff;
+    text-align: end;
+  }
+}
+
+.pending__refresh,
+.pending__wa {
+  width: 100%;
+}
+
+.pending__checked {
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: var(--fp-brand-soft);
+}
+
+.pending__more {
+  border-radius: 1rem;
+  border: 1px solid var(--fp-line);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0 0.9rem;
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '+';
+      font-size: 1.3rem;
+      line-height: 1;
+      color: var(--fp-brand);
+    }
+  }
+
+  &[open] {
+    padding-bottom: 0.9rem;
+
+    summary::after {
+      content: '–';
+    }
+  }
+}
+
+.pending__foot {
+  text-align: center;
+  font-size: 0.74rem;
+  line-height: 1.9;
+  color: #71717a;
+
+  a {
+    margin-inline-start: 0.4rem;
+    font-weight: 700;
+    color: var(--fp-brand);
+  }
+}
+
+.pending__logout {
+  justify-self: center;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fp-brand-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes pending-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(247, 147, 30, 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.55rem rgba(247, 147, 30, 0);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pending-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

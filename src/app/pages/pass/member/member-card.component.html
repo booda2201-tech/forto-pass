@@ -1,0 +1,88 @@
+﻿<div class="mc">
+  <app-pass-card
+    [label]="state.plan().cardLabel"
+    [holder]="holder()"
+    numberLabel="CARD NO."
+    [number]="card()?.number ?? 'قيد الإصدار'"
+    [float]="false"
+  />
+
+  <div class="mc__meta">
+    <span class="mc__plan">{{ sub()?.planName ?? state.plan().name }}</span>
+    <span class="mc__state" [attr.data-tone]="tone()"><i aria-hidden="true"></i>{{ status() }}</span>
+  </div>
+
+  @if (hasQr()) {
+    <button type="button" class="mc__qrbtn" aria-haspopup="dialog" (click)="openQr($event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" />
+        <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+      </svg>
+      إظهار QR للكاشير
+    </button>
+  } @else if (!card() && (sub()?.status === 'active' || sub()?.status === 'suspended')) {
+    <p class="mc__hint">الكارت بيتفعّل في الفرع، وبعدها رقمه والـ QR بتاعه هيظهروا هنا.</p>
+  }
+
+  <!-- One surface: the days left on top, the two dates under a hairline -->
+  <section class="mc__sum">
+    @if (left().days != null) {
+      <div class="mc__left">
+        <span class="mc__lbl">الأيام المتبقية</span>
+        @if (left().days! > 0 && sub()?.status !== 'expired') {
+          <strong class="mc__days"><span>{{ left().days }}</span><small>{{ daysUnit(left().days!) }}</small></strong>
+        } @else {
+          <strong class="mc__days mc__days--end">انتهت المدة</strong>
+        }
+      </div>
+      @if (left().percent != null) {
+        <div class="mc__bar" role="progressbar" aria-label="المدة المتبقية" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="round(left().percent!)">
+          <span [style.width.%]="left().percent"></span>
+        </div>
+      }
+    }
+
+    <dl class="mc__dates">
+      <div>
+        <dt>بداية الاشتراك</dt>
+        <dd>{{ formatDate(sub()?.startDate) }}</dd>
+      </div>
+      <div>
+        <dt>نهاية الاشتراك</dt>
+        <dd>{{ formatDate(sub()?.endDate) }}</dd>
+      </div>
+    </dl>
+  </section>
+</div>
+<!-- The cashier's QR: a white, high-contrast bottom sheet, the screen kept awake while it is up -->
+@if (qrOpen()) {
+  <div class="qr" (click)="closeQr()">
+    <div class="qr__sheet" role="dialog" aria-modal="true" aria-labelledby="qr-title" (click)="$event.stopPropagation()">
+      <span class="qr__grab" aria-hidden="true"></span>
+      <button #qrClose type="button" class="qr__close" aria-label="اقفل" (click)="closeQr()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+      </button>
+      <h2 id="qr-title" class="qr__title">اعرض الكود للكاشير</h2>
+      <p class="qr__hint">هيعمل سكان للكارت ويسجّل استفادتك.</p>
+
+      <div class="qr__code">
+        @if (card()?.qrImage; as img) {
+          <img [src]="img" alt="QR Code كارت العضوية" width="320" height="320" />
+        } @else if (qrSvg()) {
+          <div class="qr__svg" [innerHTML]="qrSvg()" role="img" aria-label="QR Code كارت العضوية"></div>
+        } @else if (qrError()) {
+          <p class="qr__err">مش قادرين نرسم الكود دلوقتي. اعرض رقم الكارت على الكاشير.</p>
+        } @else {
+          <span class="spinner" aria-label="بنجهّز الكود"></span>
+        }
+      </div>
+
+      @if (card()?.number; as no) {
+        <p class="qr__no" dir="ltr">{{ no }}</p>
+      }
+      @if (holder()) {
+        <p class="qr__holder">{{ holder() }}</p>
+      }
+    </div>
+  </div>
+}

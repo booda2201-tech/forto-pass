@@ -1,0 +1,84 @@
+﻿<div class="scrim" [class.is-on]="open()" (click)="close()" aria-hidden="true"></div>
+
+<aside
+  #sheet
+  class="sheet"
+  [class.is-open]="open()"
+  [class.is-drag]="dragging()"
+  [style.transform]="transform()"
+  aria-label="تفاصيل باقة Forto Pass"
+>
+  <!-- The peek: always on screen, draggable, tappable -->
+  <div
+    #head
+    class="head"
+    role="button"
+    tabindex="0"
+    aria-controls="plan-sheet-body"
+    [attr.aria-expanded]="open()"
+    (pointerdown)="onDown($event)"
+    (pointermove)="onMove($event)"
+    (pointerup)="onUp($event)"
+    (pointercancel)="onCancel()"
+    (click)="onClick()"
+    (keydown.enter)="toggle()"
+    (keydown.space)="toggle(); $event.preventDefault()"
+  >
+    <span class="head__grab" aria-hidden="true"></span>
+    <div class="head__row">
+      <div class="head__id">
+        <p class="head__name">{{ plan().name }}</p>
+        <p class="head__price" dir="rtl">
+          <b class="fp-latin">{{ money(plan().price) }}</b>
+          <span>ج.م / {{ plan().period }}</span>
+        </p>
+      </div>
+      <p class="head__hint">
+        @if (open()) {
+          إغلاق <span aria-hidden="true">↓</span>
+        } @else {
+          المزايا والحاسبة <span aria-hidden="true">↑</span>
+        }
+      </p>
+    </div>
+    <ul class="chips" aria-label="أهم المزايا">
+      @for (h of state.highlights(); track h.key) {
+        <li class="chip">
+          @if (h.value) {
+            <b class="fp-latin">{{ h.value }}</b>
+          }
+          <span>{{ h.name }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <!-- Expanded: everything about the plan -->
+  <div id="plan-sheet-body" class="body" [attr.inert]="open() ? null : ''">
+    <div class="body__card">
+      <app-pass-card
+        [label]="plan().cardLabel"
+        [holder]="state.previewHolder() || 'اسمك هنا'"
+        numberLabel="MEMBER"
+        number="Forto Pass"
+        [float]="false"
+      />
+    </div>
+    @if (plan().tagline) {
+      <p class="body__tagline">{{ plan().tagline }}</p>
+    }
+
+    <h3 class="body__h">مزايا الباقة</h3>
+    <app-plan-benefits />
+
+    <h3 class="body__h">احسب توفيرك</h3>
+    <app-pass-calculator />
+
+    <h3 class="body__h">أسئلة سريعة</h3>
+    <app-plan-faq />
+  </div>
+
+  <div class="cta" [attr.inert]="open() ? null : ''">
+    <button type="button" class="fp-btn fp-btn-brand cta__btn" (click)="join()">اشترك الآن في 30 ثانية</button>
+  </div>
+</aside>

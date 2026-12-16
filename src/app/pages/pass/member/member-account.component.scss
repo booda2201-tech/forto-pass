@@ -1,0 +1,202 @@
+.ma {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.scr__title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+/* The member: one slim row. */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--m-hair);
+  background: var(--m-surface);
+}
+
+.who__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--m-gold-soft);
+  background: radial-gradient(circle at 30% 25%, #2b2418, #121215 75%);
+  // A thin gold ring, drawn as an inset shadow so the circle stays crisp.
+  box-shadow:
+    inset 0 0 0 1px rgba(247, 147, 30, 0.55),
+    0 0 18px -6px rgba(247, 147, 30, 0.45);
+}
+
+.who__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.who__line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+}
+
+.who__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.1);
+
+  i {
+    width: 0.3125rem;
+    height: 0.3125rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &[data-tone='wait'],
+  &[data-tone='warn'] {
+    color: #ffc27a;
+    background: rgba(247, 147, 30, 0.1);
+  }
+
+  &[data-tone='off'] {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
+
+.who__sub {
+  margin-top: 0.1rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--m-dim);
+}
+
+/* iOS grouped settings: one surface, label on the start side, value on the end side. */
+.group {
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--m-hair);
+  background: var(--m-surface);
+
+  > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.125rem;
+    padding: 0.5rem 1rem;
+
+    & + div {
+      border-top: 1px solid var(--m-hair);
+    }
+  }
+
+  dt {
+    flex: none;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--m-dim);
+  }
+
+  dd {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .ltr {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--m-hair);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--m-surface-2);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+
+  svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+    background: #202026;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  // A touch of WhatsApp green on the icon only.
+  &--wa svg {
+    color: #4ade80;
+  }
+}
+
+.logout {
+  grid-column: 1 / -1;
+  min-height: 3rem;
+  border-radius: 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.08);
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: rgba(239, 68, 68, 0.14);
+  }
+}

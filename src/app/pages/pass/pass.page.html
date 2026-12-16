@@ -1,0 +1,8 @@
+﻿<div class="fp" [class.fp-js]="js">
+  @if (layout() !== 'mobile') {
+    <app-pass-desktop class="fp-desk" />
+  }
+  @if (layout() !== 'desktop') {
+    <app-pass-mobile class="fp-mob" />
+  }
+</div>

@@ -1,0 +1,131 @@
+﻿<ng-template #icon let-kind>
+  @switch (kind) {
+    @case ('percentage') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></svg>
+    }
+    @case ('fixed') {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+    }
+    @default {
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4.5-5a2.5 2.5 0 0 1 0 5" /></svg>
+    }
+  }
+</ng-template>
+
+<section class="mb">
+  <header class="scr">
+    <h2 class="scr__title">مزايا باقتي</h2>
+    <p class="scr__sub">رصيدك وخصوماتك على اشتراكك الحالي</p>
+    @if (state.detailsStatus() === 'loading') {
+      <span class="spinner spinner--light scr__spin" aria-label="بنحمّل المزايا"></span>
+    }
+  </header>
+
+  @if (state.detailsError(); as error) {
+    <div class="mb__alert" role="alert">
+      <span>{{ error }}</span>
+      <button type="button" (click)="retry()">حمّل تاني</button>
+    </div>
+  }
+
+  @if (state.benefits().length) {
+    @if (state.benefits()[0]!.fromPlan) {
+      <p class="mb__note">دي مزايا الباقة زي ما هي في السيستم. رصيد كل ميزة هيظهر هنا أول ما يتسجّل في اشتراكك.</p>
+    }
+
+    @for (b of featured(); track b.key) {
+      <article class="feat" [class.is-off]="b.available === false">
+        <div class="feat__row">
+          <div class="feat__id">
+            <span class="sq" aria-hidden="true">
+              <ng-container *ngTemplateOutlet="icon; context: { $implicit: b.kind }" />
+            </span>
+            <div class="min-w-0">
+              <h3 class="feat__name">
+                {{ b.name }}
+                @if (b.available === true) {
+                  <span class="dot" aria-label="متاحة"></span>
+                }
+              </h3>
+            </div>
+          </div>
+
+          <p class="feat__num" dir="ltr">
+            @if (hasBalance(b)) {
+              <b>{{ b.remaining }}</b>
+              @if (b.limit != null) {
+                <span> / {{ b.limit }}</span>
+              }
+            } @else if (b.unlimited) {
+              <b>∞</b>
+            } @else if (b.limit != null) {
+              <b>{{ b.limit }}</b>
+            }
+          </p>
+        </div>
+
+        @if (hasBalance(b) && b.limit) {
+          <div class="bar" role="progressbar" [attr.aria-label]="'المتبقي من ' + b.name" aria-valuemin="0" [attr.aria-valuemax]="b.limit" [attr.aria-valuenow]="b.remaining">
+            <span [style.width.%]="leftPercent(b)"></span>
+          </div>
+        }
+
+        <p class="feat__note">
+          {{ featuredNote(b) }}
+          @if (b.available === false) {
+            <em class="pill">{{ b.availabilityNote || 'مش متاحة دلوقتي' }}</em>
+          }
+        </p>
+        @if (b.available === false && b.nextAvailableAt) {
+          <p class="feat__note">متاحة تاني من {{ formatDate(b.nextAvailableAt) }}</p>
+        }
+      </article>
+    }
+
+    @if (tiles().length) {
+      <ul class="grid">
+        @for (b of tiles(); track b.key) {
+          <li class="tile" [class.is-off]="b.available === false">
+            <div class="tile__top">
+              <span class="circle" aria-hidden="true">
+                <ng-container *ngTemplateOutlet="icon; context: { $implicit: b.kind }" />
+              </span>
+              @if (b.available === true) {
+                <span class="dot" aria-label="متاحة"></span>
+              } @else if (b.available === false) {
+                <em class="pill">{{ b.availabilityNote || 'مش متاحة' }}</em>
+              }
+            </div>
+
+            <p class="tile__val">
+              <b class="tabular">{{ tileValue(b).big }}</b>
+              @if (tileValue(b).unit) {
+                <small>{{ tileValue(b).unit }}</small>
+              }
+            </p>
+
+            <div class="tile__foot">
+              <h3 class="tile__name">{{ b.name }}</h3>
+              <p class="tile__note">
+                @if (b.available === false && b.nextAvailableAt) {
+                  متاحة تاني من {{ formatDate(b.nextAvailableAt) }}
+                } @else {
+                  {{ tileNote(b) }}
+                }
+              </p>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  } @else if (state.detailsStatus() === 'loading') {
+    <div class="feat feat--skel" aria-hidden="true"></div>
+    <ul class="grid" aria-hidden="true">
+      @for (i of [0, 1, 2, 3]; track i) {
+        <li class="tile tile--skel"></li>
+      }
+    </ul>
+  } @else if (!state.detailsError()) {
+    <p class="mb__note">مفيش مزايا متسجّلة على اشتراكك لحد دلوقتي.</p>
+  }
+</section>

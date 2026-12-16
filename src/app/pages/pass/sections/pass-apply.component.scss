@@ -1,0 +1,94 @@
+﻿.ap {
+  padding: 1.1rem 0.9rem 0;
+}
+
+.ap__col {
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  padding-bottom: 1.5rem;
+}
+
+.ap__title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ap__sub {
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  color: var(--fp-muted);
+}
+
+.ap__card {
+  width: min(100%, 19rem);
+  margin: 1.1rem auto 0;
+}
+
+.ap__plan {
+  position: relative;
+  margin-top: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1.1rem;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.ap__price {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--fp-muted);
+
+  b {
+    font-size: 1.7rem;
+    line-height: 1.05;
+    color: var(--fp-brand);
+  }
+}
+
+.ap__h {
+  margin: 1.4rem 0 0.7rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.ap__bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  margin-inline: -0.9rem;
+  padding: 0.8rem 0.9rem calc(0.8rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 10, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.ap__bar-in {
+  display: grid;
+  gap: 0.6rem;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+}
+
+.ap__foot {
+  text-align: center;
+  font-size: 0.74rem;
+  color: #8b8b93;
+}
+
+.ap__link {
+  margin-inline-start: 0.5rem;
+  font-weight: 700;
+  color: var(--fp-brand-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

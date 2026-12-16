@@ -1,0 +1,355 @@
+﻿.calc {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.inputs {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 1.1rem;
+  border: 1px solid var(--fp-line);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.field + .field {
+  padding-top: 1rem;
+  border-top: 1px solid var(--fp-line);
+}
+
+.field__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.field__label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.field__value {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fp-brand);
+}
+
+.field__hint {
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: #71717a;
+}
+
+/* Orange slider. The thumb is big enough for a thumb. */
+.range {
+  --fill: 25%;
+  width: 100%;
+  height: 2.4rem;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  direction: rtl;
+  touch-action: pan-y;
+
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to left, var(--fp-brand) var(--fill), rgba(255, 255, 255, 0.1) var(--fill));
+  }
+
+  &::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--fp-brand);
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-top: calc(3px - 0.8rem);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffd9a8, #f7931e 55%, #b45a0e);
+    border: 3px solid #0b0b0d;
+    box-shadow:
+      0 0 0 1px rgba(247, 147, 30, 0.7),
+      0 6px 16px rgba(0, 0, 0, 0.6);
+  }
+
+  &::-moz-range-thumb {
+    width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffd9a8, #f7931e 55%, #b45a0e);
+    border: 3px solid #0b0b0d;
+    box-shadow: 0 0 0 1px rgba(247, 147, 30, 0.7);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px rgba(247, 147, 30, 0.35);
+    }
+  }
+}
+
+.stepper {
+  margin-top: 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--fp-line);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.stepper__btn {
+  display: grid;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 50%;
+  color: #111;
+  background: var(--fp-brand);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+
+  svg {
+    width: 1.05rem;
+    height: 1.05rem;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+}
+
+.stepper__value {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+
+  strong {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.7rem;
+    line-height: 1;
+    color: #fff;
+  }
+
+  span {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--fp-muted);
+  }
+}
+
+/* Interactive toggle cards. */
+.toggle {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.75rem 0.85rem;
+  padding-inline-end: 2.3rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--fp-line);
+  background: rgba(255, 255, 255, 0.03);
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s var(--fp-ease);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: rgba(247, 147, 30, 0.6);
+    background: rgba(247, 147, 30, 0.08);
+
+    .toggle__check {
+      background: var(--fp-brand);
+      border-color: transparent;
+
+      &::after {
+        opacity: 1;
+        transform: rotate(45deg) scale(1);
+      }
+    }
+  }
+}
+
+.toggle__check {
+  position: absolute;
+  top: 0.7rem;
+  inset-inline-end: 0.7rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 0.4rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  transition: background-color 0.2s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0.1rem;
+    left: 0.36rem;
+    width: 0.3rem;
+    height: 0.58rem;
+    border: solid #111;
+    border-width: 0 2px 2px 0;
+    opacity: 0;
+    transform: rotate(45deg) scale(0.5);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s var(--fp-ease);
+  }
+}
+
+.toggle__title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #fff;
+}
+
+.toggle__sub {
+  font-size: 0.72rem;
+  color: #8b8b93;
+}
+
+/* Result panel. */
+.result {
+  padding: 1.1rem 1rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(247, 147, 30, 0.28);
+  background:
+    radial-gradient(24rem 12rem at 80% 0%, rgba(247, 147, 30, 0.13), transparent 70%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 55%);
+}
+
+.result__amount {
+  margin-top: 0.2rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: 'Barlow Condensed', 'Cairo', sans-serif;
+  font-size: clamp(3rem, 13vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--fp-brand);
+  }
+}
+
+.result__note {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  line-height: 1.75;
+  color: var(--fp-muted);
+
+  strong {
+    color: #fff;
+  }
+}
+
+.bars {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.bar__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #a1a1aa;
+}
+
+.bar__track {
+  margin-top: 0.4rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.7s var(--fp-ease);
+}
+
+.bar__fill--regular {
+  background: repeating-linear-gradient(-45deg, #52525b 0 6px, #3f3f46 6px 12px);
+}
+
+.bar__fill--member {
+  background: var(--fp-brand);
+}
+
+/* Placeholder while the plans (Loya) and prices (Forto) load. */
+.calc-skel {
+  display: grid;
+  gap: 0.8rem;
+
+  i {
+    display: block;
+    height: 4.4rem;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 25%, rgba(247, 147, 30, 0.1) 50%, rgba(255, 255, 255, 0.04) 75%) 0 0 / 300% 100%;
+    animation: calc-skel 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes calc-skel {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-skel i {
+    animation: none;
+  }
+}
+
+/* One or two add-ons: they share the row, and a lone one takes the full width. */
+.toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

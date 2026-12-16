@@ -1,0 +1,262 @@
+﻿:host {
+  display: contents;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background: rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+
+  &.is-on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* A bottom sheet: it is always `--fp-peek` tall on screen; opening slides the rest up. */
+.sheet {
+  position: fixed;
+  z-index: 45;
+  bottom: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(100%, 30rem);
+  height: min(90dvh, 48rem);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--m-hair);
+  border-bottom: 0;
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--m-surface);
+  box-shadow: 0 -18px 50px -18px rgba(0, 0, 0, 0.9);
+  transition: transform 0.5s var(--fp-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform;
+
+  &.is-drag {
+    transition: none;
+  }
+}
+
+.head {
+  flex: none;
+  height: var(--fp-peek);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.5rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--fp-brand, #f7931e);
+    outline-offset: -4px;
+    border-radius: 1.6rem 1.6rem 0 0;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.head__grab {
+  align-self: center;
+  flex: none;
+  width: 2.8rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.head__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.head__id {
+  min-width: 0;
+}
+
+.head__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--fp-muted, #a1a1aa);
+}
+
+.head__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-top: 0.1rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--fp-muted, #a1a1aa);
+
+  b {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--m-gold-soft);
+  }
+}
+
+/* Three stat tiles side by side: the number first, what it is underneath. */
+.chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  min-height: 0;
+
+  @media (max-height: 700px) {
+    display: none;
+  }
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-width: 0;
+  min-height: 3.3rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 0.95rem;
+  background: var(--m-surface-2);
+  text-align: center;
+
+  &:nth-child(n + 4) {
+    display: none;
+  }
+
+  b {
+    flex: none;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: var(--fp-brand-soft, #ffc27a);
+  }
+
+  span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #d4d4d8;
+  }
+}
+
+/* The button-looking cue: tap or drag. */
+.head__hint {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--fp-brand-soft, #ffc27a);
+
+  span {
+    display: inline-block;
+    animation: head-bob 1.8s ease-in-out infinite;
+  }
+}
+.is-open .head__hint span {
+  animation: none;
+}
+
+@keyframes head-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 1rem 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.body__card {
+  width: min(100%, 19rem);
+  margin: 0.9rem auto 0;
+}
+
+.body__tagline {
+  margin-top: 0.9rem;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.8;
+  color: var(--fp-muted, #a1a1aa);
+}
+
+.body__h {
+  margin: 1.5rem 0 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+
+  &::before {
+    content: '';
+    width: 0.3rem;
+    height: 1.05rem;
+    border-radius: 999px;
+    background: var(--fp-brand, #f7931e);
+  }
+}
+
+.cta {
+  flex: none;
+  padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 10, 0.9);
+}
+
+.cta__btn {
+  width: 100%;
+  min-height: 3.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .scrim {
+    transition: none;
+  }
+}
+
+/* Open: the stat tiles are in the list below, so the pinned head shrinks and the scrolling area gets the room. */
+.sheet.is-open .head {
+  height: auto;
+}
+
+.sheet.is-open .chips {
+  display: none;
+}

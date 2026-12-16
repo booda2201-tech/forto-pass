@@ -1,0 +1,71 @@
+﻿<section class="mu">
+  <header class="scr">
+    <h2 class="scr__title">سجل الاستهلاك والزيارات</h2>
+    <p class="scr__sub">كل استخدام اتسجّل على اشتراكك</p>
+  </header>
+
+  @if (state.detailsStatus() === 'loading' && !state.details()) {
+    <div class="strip strip--skel" aria-hidden="true"></div>
+    <div class="list list--skel" aria-hidden="true"></div>
+  } @else if (state.details()) {
+    <dl class="strip">
+      <div>
+        <dt>إجمالي الاستخدامات</dt>
+        <dd class="num">{{ totalUses() }}</dd>
+      </div>
+      <div>
+        <dt>الزيارات</dt>
+        <dd class="num">{{ totalVisits() }}</dd>
+      </div>
+      <div>
+        <dt>آخر زيارة</dt>
+        <dd class="date">{{ lastVisit() ? short(lastVisit()) : 'لسه' }}</dd>
+      </div>
+    </dl>
+
+    @if (records().length) {
+      <h3 class="sect">العمليات الأخيرة</h3>
+      <ul class="list">
+        @for (r of records(); track r.key) {
+          <li class="row">
+            <span class="sq" [attr.data-kind]="r.kind" aria-hidden="true">
+              @switch (r.kind) {
+                @case ('percentage') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></svg>
+                }
+                @case ('fixed') {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>
+                }
+                @default {
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8S10.5 3 7.5 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4.5-5a2.5 2.5 0 0 1 0 5" /></svg>
+                }
+              }
+            </span>
+
+            <div class="row__main">
+              <p class="row__name">
+                {{ r.benefitName }}
+                @if (r.quantity && r.quantity > 1) {
+                  <span class="row__qty">×{{ r.quantity }}</span>
+                }
+              </p>
+              <p class="row__sub"><bdi>{{ r.branchName ?? 'Forto car center' }}</bdi> • <bdi>{{ full(r.date) }}</bdi></p>
+            </div>
+
+            <span class="tag" [attr.data-tone]="r.tone">{{ r.statusLabel }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="empty">
+        <span class="sq sq--lg" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v4h-4" /></svg>
+        </span>
+        <p class="empty__title">لسه ما سجّلتش أي زيارة</p>
+        <p class="empty__sub">أول ما تستخدم ميزة في الفرع، هتلاقيها هنا بالتاريخ والفرع.</p>
+      </div>
+    }
+  } @else {
+    <p class="note">السجل مش متاح دلوقتي.</p>
+  }
+</section>

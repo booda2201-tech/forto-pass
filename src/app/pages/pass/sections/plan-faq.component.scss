@@ -1,0 +1,92 @@
+﻿/* Accordion: the answer opens by animating its grid row from 0fr to 1fr. */
+.qa {
+  border-radius: 1rem;
+  border: 1px solid var(--fp-line);
+  background: rgba(255, 255, 255, 0.03);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+
+  &.is-open {
+    border-color: rgba(247, 147, 30, 0.4);
+    background: rgba(247, 147, 30, 0.05);
+  }
+}
+
+.qa__q {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 3rem;
+  padding: 0.7rem 1rem;
+  text-align: start;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.qa__icon {
+  position: relative;
+  width: 1.6rem;
+  height: 1.6rem;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(247, 147, 30, 0.4);
+  transition:
+    transform 0.4s var(--fp-ease),
+    background-color 0.3s ease;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.62rem;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--fp-brand);
+    translate: -50% -50%;
+    transition:
+      transform 0.4s var(--fp-ease),
+      background-color 0.3s ease;
+  }
+
+  &::after {
+    transform: rotate(90deg);
+  }
+
+  .is-open & {
+    transform: rotate(180deg);
+    background: var(--fp-brand);
+
+    &::before,
+    &::after {
+      background: #111;
+    }
+
+    &::after {
+      transform: rotate(0deg);
+    }
+  }
+}
+
+.qa__a {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s var(--fp-ease);
+
+  p {
+    padding: 0 1rem 1rem;
+    font-size: 0.84rem;
+    line-height: 1.85;
+    color: #b4b4bb;
+  }
+
+  .is-open & {
+    grid-template-rows: 1fr;
+  }
+}

@@ -1,0 +1,20 @@
+/* Signed in, and the account is loading or failed to. */
+.account {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: calc(100dvh - var(--fp-head) - env(safe-area-inset-top, 0px));
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.account__spin {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-width: 3px;
+}
+
+.account__box {
+  width: min(100%, 26rem);
+  padding: 1.6rem 1.25rem;
+}

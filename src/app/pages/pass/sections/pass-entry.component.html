@@ -1,0 +1,18 @@
+﻿<section class="entry" [class.is-typing]="typing()" (focusin)="onFocusIn($event)" (focusout)="onFocusOut()">
+  <div class="entry__col">
+    <header class="entry__intro">
+      <p class="entry__chip"><i aria-hidden="true"></i>عضوية سنوية · تفعيل فوري في الفرع</p>
+      <h1 class="entry__title">اشترك في <span class="entry__brand">Forto Pass</span></h1>
+      <p class="entry__sub">سجّل بياناتك في 30 ثانية والدفع في الفرع</p>
+    </header>
+
+    <!-- Tall phones have room for it: the card fills in with the name as it is typed. -->
+    <div class="entry__card" aria-hidden="true">
+      <app-pass-card [label]="state.plan().cardLabel" [holder]="state.previewHolder() || 'اسمك هنا'" numberLabel="MEMBER" number="Forto Pass" />
+    </div>
+
+    <app-pass-form />
+  </div>
+</section>
+
+<app-plan-drawer [tucked]="typing()" (joined)="focusForm()" />

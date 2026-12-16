@@ -1,0 +1,55 @@
+<section class="ap">
+  <div class="ap__col">
+    <header class="text-center">
+      <h1 class="ap__title">
+        @if (state.firstName(); as name) {
+          أهلاً {{ name }}
+        } @else {
+          أهلاً بيك
+        }
+      </h1>
+      <p class="ap__sub">حسابك جاهز. باقي خطوة واحدة عشان تطلب اشتراكك.</p>
+    </header>
+
+    <div class="ap__card">
+      <app-pass-card [label]="state.plan().cardLabel" [holder]="state.user()?.fullName || ''" numberLabel="MEMBER" number="Forto Pass" [float]="false" />
+    </div>
+
+    <div class="ap__plan fp-brand-edge">
+      <div class="min-w-0">
+        <p class="truncate text-base font-black text-white">{{ state.plan().name }}</p>
+        @if (state.plan().tagline) {
+          <p class="mt-0.5 text-xs leading-relaxed text-zinc-400">{{ state.plan().tagline }}</p>
+        }
+      </div>
+      <p class="ap__price" dir="rtl">
+        <b class="fp-latin">{{ money(state.plan().price) }}</b>
+        <span>ج.م / {{ state.plan().period }}</span>
+      </p>
+    </div>
+
+    <h2 class="ap__h">مزايا الباقة</h2>
+    <app-plan-benefits />
+  </div>
+
+  <!-- Sticky so the one button is always in reach -->
+  <div class="ap__bar">
+    <div class="ap__bar-in">
+      @if (state.applyError(); as message) {
+        <p class="fp-alert" role="alert">{{ message }}</p>
+      }
+      <button type="button" class="fp-btn fp-btn-brand w-full" [disabled]="state.applying()" (click)="state.applyNow()">
+        @if (state.applying()) {
+          <span class="spinner" aria-hidden="true"></span>
+          بنبعت طلبك…
+        } @else {
+          تأكيد طلب الاشتراك في الباقة
+        }
+      </button>
+      <p class="ap__foot">
+        الدفع في الفرع بس.
+        <button type="button" class="ap__link" (click)="state.logout()">تسجيل الخروج</button>
+      </p>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,98 @@
+﻿@if (state.calcStatus() !== 'unavailable') {
+  @if (data(); as d) {
+    <div class="calc">
+      <!-- Result first: the number is what the visitor came for -->
+      <div class="result">
+        <p class="text-xs font-bold text-zinc-400">إجمالي توفيرك السنوي مع <span class="text-sm text-white">{{ d.plan.name }}</span></p>
+        <p class="result__amount" aria-live="polite">
+          <span class="fp-brand-text" [fpCountUp]="savings()"></span>
+          <small>ج.م</small>
+        </p>
+        @if (savings() > 0) {
+          <p class="result__note">يعني بتوفّر <strong>{{ percent() }}%</strong> من مصاريف عربيتك، حوالي <strong>{{ money(savings() / 12) }} ج.م</strong> كل شهر.</p>
+        } @else {
+          <p class="result__note">بالاستخدام ده الأوفر ليك تدفع بالقطعة. زوّد الغسيل أو الزيارات وشوف الفرق.</p>
+        }
+
+        <div class="bars">
+          <div>
+            <div class="bar__row"><span>تكلفتك العادية</span><span class="fp-latin text-base">{{ money(current().regular) }} ج.م</span></div>
+            <div class="bar__track"><span class="bar__fill bar__fill--regular" style="width: 100%"></span></div>
+          </div>
+          <div>
+            <div class="bar__row"><span>مع الاشتراك (شامل سعره)</span><span class="fp-latin text-base text-white">{{ money(current().member) }} ج.م</span></div>
+            <div class="bar__track"><span class="bar__fill bar__fill--member" [style.width.%]="memberBar()"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inputs -->
+      <div class="inputs">
+        @if (d.prices.wash; as wash) {
+          <div class="field">
+            <div class="field__head">
+              <label for="calc-washes" class="field__label">الغسيل في الشهر</label>
+              <span class="field__value">{{ washLabel(washes()) }}</span>
+            </div>
+            <input
+              id="calc-washes"
+              type="range"
+              class="range"
+              min="0"
+              [max]="washMax"
+              step="1"
+              [value]="washes()"
+              [style.--fill]="washFill() + '%'"
+              [attr.aria-valuetext]="washLabel(washes())"
+              (input)="onWashes($event)"
+            />
+            <p class="field__hint">{{ wash.name }} بـ {{ money(wash.price) }} ج.م</p>
+          </div>
+        }
+
+        @if (d.prices.checkup || d.prices.maintenance) {
+          <div class="field">
+            <span class="field__label" id="calc-visits-label">زيارات الصيانة والكشف في السنة</span>
+            <div class="stepper" role="group" aria-labelledby="calc-visits-label">
+              <button type="button" class="stepper__btn" (click)="stepVisits(-1)" [disabled]="visits() === 0" aria-label="أقل">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14" /></svg>
+              </button>
+              <div class="stepper__value" aria-live="polite">
+                <strong>{{ visits() }}</strong>
+                <span>{{ visitLabel(visits()) }}</span>
+              </div>
+              <button type="button" class="stepper__btn" (click)="stepVisits(1)" [disabled]="visits() === visitMax" aria-label="أكتر">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (d.prices.protection || d.prices.bodywork) {
+          <div class="field">
+            <span class="field__label">ناوي تعمل السنة دي؟</span>
+            <div class="toggles">
+              @if (d.prices.protection; as p) {
+                <button type="button" class="toggle" [attr.aria-pressed]="protection()" (click)="protection.set(!protection())">
+                  <span class="toggle__check" aria-hidden="true"></span>
+                  <span class="toggle__title">{{ p.name }}</span>
+                  <span class="toggle__sub">{{ money(p.price) }} ج.م</span>
+                </button>
+              }
+              @if (d.prices.bodywork; as b) {
+                <button type="button" class="toggle" [attr.aria-pressed]="bodywork()" (click)="bodywork.set(!bodywork())">
+                  <span class="toggle__check" aria-hidden="true"></span>
+                  <span class="toggle__title">{{ b.name }}</span>
+                  <span class="toggle__sub">{{ money(b.price) }} ج.م</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+      <p class="text-center text-[0.7rem] text-zinc-500">محسوبة بأسعار خدمات فورتو الحالية ومزايا الاشتراك من السيستم.</p>
+    </div>
+  } @else {
+    <div class="calc-skel" role="status" aria-label="بنحمّل الحاسبة"><i></i><i></i><i></i></div>
+  }
+}

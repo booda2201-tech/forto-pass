@@ -1,0 +1,247 @@
+<div class="auth fp-brand-edge">
+  <!-- Segmented toggle (custom, no <select>) -->
+  <div class="tabs" role="tablist" aria-label="اشتراك جديد أو دخول عضو حالي">
+    <button
+      type="button"
+      role="tab"
+      id="pass-tab-register"
+      class="tabs__tab"
+      aria-controls="pass-panel-register"
+      [attr.aria-selected]="tab() === 'register'"
+      [attr.tabindex]="tab() === 'register' ? 0 : -1"
+      (click)="selectTab('register')"
+      (keydown)="onTabKey($event)"
+    >
+      اشتراك جديد
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="pass-tab-login"
+      class="tabs__tab"
+      aria-controls="pass-panel-login"
+      [attr.aria-selected]="tab() === 'login'"
+      [attr.tabindex]="tab() === 'login' ? 0 : -1"
+      (click)="selectTab('login')"
+      (keydown)="onTabKey($event)"
+    >
+      عضو حالي
+    </button>
+    <span class="tabs__ink" [class.is-end]="tab() === 'login'" aria-hidden="true"></span>
+  </div>
+
+  @if (state.sessionNotice(); as notice) {
+    <p class="fp-alert fp-alert--info mt-3" role="status">{{ notice }}</p>
+  }
+
+  @if (tab() === 'login') {
+    <form id="pass-panel-login" role="tabpanel" aria-labelledby="pass-tab-login" class="auth__form" [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate [attr.aria-busy]="sending()">
+      <div class="fld">
+        <input
+          id="pass-login-identifier"
+          class="fld__input"
+          formControlName="identifier"
+          type="text"
+          inputmode="email"
+          autocomplete="username"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="next"
+          dir="auto"
+          placeholder=" "
+          [class.is-bad]="loginInvalid('identifier')"
+          [attr.aria-invalid]="loginInvalid('identifier')"
+        />
+        <label class="fld__label" for="pass-login-identifier">الإيميل أو رقم الموبايل</label>
+        @if (loginInvalid('identifier')) {
+          <p class="err">اكتب الإيميل أو رقم الموبايل اللي سجّلت بيه.</p>
+        }
+      </div>
+
+      <div class="fld">
+        <input
+          id="pass-login-password"
+          class="fld__input fld__input--icon"
+          formControlName="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          autocomplete="current-password"
+          enterkeyhint="go"
+          dir="ltr"
+          placeholder=" "
+          [class.is-bad]="loginInvalid('password')"
+          [attr.aria-invalid]="loginInvalid('password')"
+        />
+        <label class="fld__label" for="pass-login-password">كلمة المرور</label>
+        <button type="button" class="fld__eye" [attr.aria-label]="showPassword() ? 'اخفي كلمة المرور' : 'اظهر كلمة المرور'" [attr.aria-pressed]="showPassword()" (click)="showPassword.set(!showPassword())">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            @if (showPassword()) {
+              <path d="M4 4l16 16" />
+            }
+          </svg>
+        </button>
+        @if (loginInvalid('password')) {
+          <p class="err">اكتب كلمة المرور.</p>
+        }
+      </div>
+
+      @if (error(); as message) {
+        <p class="fp-alert" role="alert">{{ message }}</p>
+      }
+
+      <button type="submit" class="fp-btn fp-btn-brand auth__submit" [disabled]="sending()">
+        @if (sending()) {
+          <span class="spinner" aria-hidden="true"></span>
+          بنسجّل دخولك…
+        } @else {
+          تسجيل الدخول
+        }
+      </button>
+      <p class="auth__note">
+        لسه مش مشترك؟
+        <button type="button" class="auth__link" (click)="selectTab('register')">اشترك دلوقتي</button>
+      </p>
+    </form>
+  } @else {
+    <form id="pass-panel-register" role="tabpanel" aria-labelledby="pass-tab-register" class="auth__form" [formGroup]="form" (ngSubmit)="submit()" novalidate [attr.aria-busy]="sending()">
+      <div class="row">
+      <div class="fld">
+        <input
+          id="pass-name"
+          class="fld__input"
+          formControlName="name"
+          type="text"
+          autocomplete="name"
+          autocapitalize="words"
+          enterkeyhint="next"
+          placeholder=" "
+          [class.is-bad]="invalid('name')"
+          [attr.aria-invalid]="invalid('name')"
+        />
+        <label class="fld__label" for="pass-name">الاسم بالكامل</label>
+        @if (invalid('name')) {
+          <p class="err">اكتب اسمك (3 حروف+).</p>
+        }
+      </div>
+
+      <div class="fld">
+        <input
+          id="pass-phone"
+          class="fld__input fld__input--phone"
+          formControlName="phone"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel"
+          enterkeyhint="next"
+          dir="ltr"
+          placeholder=" "
+          [class.is-bad]="invalid('phone')"
+          [attr.aria-invalid]="invalid('phone')"
+        />
+        <label class="fld__label" for="pass-phone">رقم الموبايل</label>
+        <span class="fld__flag" dir="ltr" aria-hidden="true">+20</span>
+        @if (invalid('phone')) {
+          <p class="err">
+            @if (form.controls.phone.hasError('required')) {
+              محتاجين رقم موبايلك.
+            } @else {
+              رقم مصري صحيح، مثلاً <span dir="ltr">01012345678</span>
+            }
+          </p>
+        }
+      </div>
+      </div>
+
+      <div class="fld">
+        <input
+          id="pass-email"
+          class="fld__input"
+          formControlName="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="next"
+          dir="ltr"
+          placeholder=" "
+          [class.is-bad]="invalid('email')"
+          [attr.aria-invalid]="invalid('email')"
+        />
+        <label class="fld__label" for="pass-email">البريد الإلكتروني</label>
+        @if (invalid('email')) {
+          <p class="err">اكتب إيميل صحيح.</p>
+        }
+      </div>
+
+      <div class="row">
+      <div class="fld">
+        <input
+          id="pass-password"
+          class="fld__input fld__input--icon"
+          formControlName="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          autocomplete="new-password"
+          enterkeyhint="next"
+          dir="ltr"
+          placeholder=" "
+          [class.is-bad]="invalid('password')"
+          [attr.aria-invalid]="invalid('password')"
+        />
+        <label class="fld__label" for="pass-password">كلمة المرور<span class="fld__more"> (6 حروف على الأقل)</span></label>
+        <button type="button" class="fld__eye" [attr.aria-label]="showPassword() ? 'اخفي كلمة المرور' : 'اظهر كلمة المرور'" [attr.aria-pressed]="showPassword()" (click)="showPassword.set(!showPassword())">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+            <circle cx="12" cy="12" r="3" />
+            @if (showPassword()) {
+              <path d="M4 4l16 16" />
+            }
+          </svg>
+        </button>
+        @if (invalid('password')) {
+          <p class="err">6 حروف على الأقل.</p>
+        }
+      </div>
+
+      <div class="fld">
+        <input
+          id="pass-model"
+          class="fld__input"
+          formControlName="model"
+          type="text"
+          autocomplete="off"
+          enterkeyhint="done"
+          placeholder=" "
+          [attr.aria-invalid]="invalid('model')"
+        />
+        <label class="fld__label" for="pass-model">موديل العربية<span class="fld__more"> (اختياري)</span></label>
+      </div>
+      </div>
+
+      @if (error(); as message) {
+        <div class="fp-alert" role="alert">
+          {{ message }}
+          @if (accountExists()) {
+            <button type="button" class="auth__existing" (click)="switchToLogin()">تسجيل الدخول بهذا الحساب</button>
+          }
+        </div>
+      }
+
+      <button type="submit" class="fp-btn fp-btn-brand auth__submit" [disabled]="sending()">
+        @if (sending()) {
+          <span class="spinner" aria-hidden="true"></span>
+          بنسجّل طلبك…
+        } @else {
+          سجّل واطلب اشتراكك
+        }
+      </button>
+      <p class="auth__note auth__note--lock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+        الدفع في الفرع بس، ومفيش دفع أونلاين.
+      </p>
+    </form>
+  }
+</div>

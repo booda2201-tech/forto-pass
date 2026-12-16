@@ -1,0 +1,313 @@
+/* The unified sign-up / sign-in card: one Obsidian surface with a hairline. */
+.auth {
+  --fld-h: 3.25rem;
+  position: relative;
+  padding: 0.85rem 0.85rem 0.95rem;
+  border-radius: 1.5rem;
+  background: var(--m-surface);
+  box-shadow: 0 30px 60px -36px rgba(0, 0, 0, 0.9);
+  animation: fp-rise 0.6s 0.08s var(--fp-ease) both;
+
+  @media (min-width: 640px) {
+    padding: 1.2rem 1.2rem 1.3rem;
+  }
+}
+.auth__form {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+
+  // The fields come in one after another each time the tab changes.
+  > * {
+    animation: fp-rise 0.5s var(--fp-ease) both;
+  }
+
+  @for $i from 1 through 6 {
+    > :nth-child(#{$i}) {
+      animation-delay: #{$i * 55}ms;
+    }
+  }
+}
+
+.auth__submit {
+  width: 100%;
+  min-height: 3.25rem;
+  margin-top: 0.15rem;
+  font-size: 0.9375rem;
+}
+.auth__note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: #8b8b93;
+
+  svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    flex: none;
+    color: var(--fp-brand);
+  }
+}
+
+.auth__link,
+.auth__existing {
+  font-weight: 600;
+  color: var(--m-gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.auth__existing {
+  display: block;
+  margin-top: 0.35rem;
+  padding: 0.35rem 0;
+  min-height: 2.4rem;
+}
+/* Segmented toggle: a lighter pill slides under the active half. */
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--m-surface-2);
+}
+
+.tabs__tab {
+  position: relative;
+  z-index: 1;
+  min-height: 2.5rem;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--m-dim);
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.3s ease;
+
+  &[aria-selected='true'] {
+    color: #fff;
+  }
+}
+
+.tabs__ink {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  inset-inline-start: 0.25rem;
+  width: calc(50% - 0.25rem);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: translate 0.45s var(--fp-ease);
+
+  &.is-end {
+    translate: -100% 0;
+  }
+}
+/* Fields: the label sits inside the box and floats up once there is a value (saves a row each).
+   16px text so iOS does not zoom in on focus. */
+.fld {
+  position: relative;
+}
+
+.fld__input {
+  display: block;
+  width: 100%;
+  height: var(--fld-h);
+  padding: 1.2rem 1rem 0.3rem;
+  border-radius: 1rem;
+  border: 1px solid var(--m-hair);
+  background: var(--m-surface-2);
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  scroll-margin-block: 5.5rem 7rem;
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:focus {
+    outline: none;
+    border-color: rgba(247, 147, 30, 0.6);
+    box-shadow: 0 0 0 3px rgba(247, 147, 30, 0.12);
+  }
+  &.is-bad {
+    border-color: #f87171;
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.12);
+  }
+
+  // Chrome's autofill paints a pale box: keep it dark.
+  &:-webkit-autofill {
+    -webkit-text-fill-color: #fff;
+    box-shadow: 0 0 0 40px #1a1a1c inset;
+    caret-color: #fff;
+  }
+}
+
+// Latin-script values (email, mobile number, password) keep their LTR typing direction,
+// but sit on the right edge so they line up with the Arabic label above them.
+.fld__input[dir='ltr'],
+.fld__input[dir='auto'] {
+  text-align: right;
+}
+
+.fld__input--phone {
+  text-align: left !important; // sits next to the +20 flag
+  padding-left: 3.6rem;
+  font-family: 'Barlow Condensed', 'Cairo', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+}
+
+.fld__input--icon {
+  padding-left: 3rem;
+}
+
+.fld__flag {
+  position: absolute;
+  top: calc(var(--fld-h) / 2);
+  left: 0.6rem;
+  translate: 0 -50%;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.5rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  color: var(--fp-brand);
+  background: rgba(247, 147, 30, 0.1);
+  pointer-events: none;
+}
+
+.fld__more {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+/* Desktop keeps one field per row; phones pair them up (name + mobile, password + car model)
+   and drop the long label tails, so the whole form stays short. */
+.row {
+  display: grid;
+  gap: inherit;
+}
+
+@media (max-width: 768px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+
+    .fld__input {
+      padding-inline: 0.8rem;
+    }
+
+    .fld__input--phone {
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .fld__input--icon {
+      padding-left: 2.6rem;
+    }
+
+    .fld__label {
+      inset-inline-start: 0.8rem;
+      max-width: calc(100% - 1.6rem);
+    }
+  }
+
+  .fld__flag,
+  .fld__more {
+    display: none;
+  }
+}
+
+.fld__label {
+  position: absolute;
+  inset-inline-start: 1rem;
+  // Half the input's height (not 50% of the field: an error line below it would move the label).
+  top: calc(var(--fld-h) / 2);
+  max-width: calc(100% - 2rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: 0 -50%;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--m-dim);
+  pointer-events: none;
+  transition:
+    top 0.2s var(--fp-ease),
+    translate 0.2s var(--fp-ease),
+    font-size 0.2s var(--fp-ease),
+    color 0.2s ease;
+}
+
+.fld__input:focus + .fld__label,
+.fld__input:not(:placeholder-shown) + .fld__label {
+  top: 0.42rem;
+  translate: 0 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--m-gold-soft);
+}
+
+.fld__eye {
+  position: absolute;
+  top: calc(var(--fld-h) / 2 - 1.125rem);
+  left: 0.4rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: #a1a1aa;
+  -webkit-tap-highlight-color: transparent;
+
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--fp-brand);
+  }
+}
+
+.err {
+  margin-top: 0.3rem;
+  padding-inline: 0.25rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #fca5a5;
+}
+
+/* Short phones: tighter fields so the whole form clears the plan drawer. */
+@media (max-height: 700px) {
+  .auth {
+    --fld-h: 3rem;
+  }
+
+  .auth__form {
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+  }
+
+  .auth__submit {
+    min-height: 3rem;
+  }
+}
+
+/* Roomier fields where the screen has height to spare (the short-phone block above still wins below 700px). */
+@media (min-height: 800px) {
+  .auth {
+    --fld-h: 3.5rem;
+  }
+
+  .auth__form {
+    gap: 0.7rem;
+  }
+}
