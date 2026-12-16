@@ -150,10 +150,10 @@
 }
 
 // Latin-script values (email, mobile number, password) keep their LTR typing direction,
-// but sit on the right edge so they line up with the Arabic label above them.
+// and start at the left edge like any email field, instead of leaving a dead gap on that side.
 .fld__input[dir='ltr'],
 .fld__input[dir='auto'] {
-  text-align: right;
+  text-align: left;
 }
 
 .fld__input--phone {

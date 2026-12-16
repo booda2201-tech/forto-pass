@@ -52,7 +52,7 @@
     animation: entry-ping 2s ease-out infinite;
   }
 
-  @media (max-height: 700px) {
+  @media (max-height: 879px) {
     display: none;
   }
 }
@@ -89,14 +89,16 @@
   }
 }
 
-/* Shown only where the screen is tall enough to keep the form and the drawer clear. */
+/* The card takes whatever height is left over above the form and the drawer: it scales with the screen
+   (a real phone with the browser bar shows ~780-820px) and hides on short screens or while the keyboard
+   is up. 665px is roughly everything else stacked (header, title, form, drawer peek). */
 .entry__card {
   display: none;
-  width: min(78%, 17rem);
-  margin: 0 auto 1rem;
+  width: min(78%, 17rem, calc((100dvh - 665px) * 1.586));
+  margin: 0 auto 0.9rem;
   animation: fp-rise 0.7s 0.05s var(--fp-ease) both;
 
-  @media (min-height: 880px) {
+  @media (min-height: 770px) {
     display: block;
   }
 }
