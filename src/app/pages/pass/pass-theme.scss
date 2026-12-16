@@ -446,7 +446,7 @@
   }
 
   /* Short phones (iPhone SE class): the peek gives up one row of badges. */
-  @media (max-height: 700px) {
+  @media (max-height: 799px) {
     --fp-peek: calc(5.6rem + env(safe-area-inset-bottom, 0px));
   }
 }

@@ -1,4 +1,4 @@
-﻿:host {
+:host {
   display: contents;
 }
 
@@ -122,7 +122,7 @@
   gap: 0.45rem;
   min-height: 0;
 
-  @media (max-height: 700px) {
+  @media (max-height: 799px) {
     display: none;
   }
 }
