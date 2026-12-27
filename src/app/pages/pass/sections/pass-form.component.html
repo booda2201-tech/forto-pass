@@ -177,7 +177,6 @@
         }
       </div>
 
-      <div class="row">
       <div class="fld">
         <input
           id="pass-password"
@@ -204,21 +203,6 @@
         @if (invalid('password')) {
           <p class="err">6 حروف على الأقل.</p>
         }
-      </div>
-
-      <div class="fld">
-        <input
-          id="pass-model"
-          class="fld__input"
-          formControlName="model"
-          type="text"
-          autocomplete="off"
-          enterkeyhint="done"
-          placeholder=" "
-          [attr.aria-invalid]="invalid('model')"
-        />
-        <label class="fld__label" for="pass-model">موديل العربية<span class="fld__more"> (اختياري)</span></label>
-      </div>
       </div>
 
       @if (error(); as message) {

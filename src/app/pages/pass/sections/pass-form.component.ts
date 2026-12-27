@@ -57,7 +57,6 @@ export class PassFormComponent {
     phone: ['', [Validators.required, egyptianMobile]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
     password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(64)]],
-    model: ['', [Validators.maxLength(80)]],
   });
 
   protected readonly loginSubmitted = signal(false);
@@ -183,7 +182,7 @@ export class PassFormComponent {
     const name = v.name.trim().replace(/\s+/g, ' ');
     const phone = normalizeEgyptianMobile(v.phone)!;
     const email = v.email.trim();
-    const car = v.model.trim();
+    const car = '';
     this.existingIdentifier = phone;
     this.sending.set(true);
     this.error.set(null);
