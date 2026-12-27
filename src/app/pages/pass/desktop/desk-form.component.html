@@ -1,4 +1,4 @@
-﻿<section id="join" class="relative px-5 py-16 sm:px-8 lg:py-24">
+<section id="join" class="relative px-5 py-16 sm:px-8 lg:py-24">
   <div class="mx-auto max-w-6xl">
     <div class="mx-auto max-w-2xl text-center" fpReveal>
       @if (state.view() === 'apply') {
@@ -266,65 +266,7 @@
                 </div>
               </div>
 
-              <!-- Car (optional) -->
-              <div class="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-3">
-                <div class="relative">
-                  <label class="label" for="pass-brand">ماركة العربية <span class="opt">(اختياري)</span></label>
-                  <div class="relative">
-                    <input
-                      #brandInput
-                      id="pass-brand"
-                      class="input input--combo"
-                      formControlName="brand"
-                      type="text"
-                      role="combobox"
-                      autocomplete="off"
-                      enterkeyhint="next"
-                      placeholder="اختار أو اكتب الماركة"
-                      aria-autocomplete="list"
-                      aria-controls="pass-brand-list"
-                      [attr.aria-expanded]="brandOpen() && brandOptions().length > 0"
-                      [attr.aria-activedescendant]="brandOpen() && brandOptions().length ? 'pass-brand-opt-' + brandActive() : null"
-                      (focus)="openBrands()"
-                      (click)="openBrands()"
-                      (input)="onBrandInput()"
-                      (keydown)="onBrandKey($event)"
-                      (blur)="closeBrands()"
-                    />
-                    @if (form.controls.brand.value) {
-                      <button type="button" class="input__clear" aria-label="امسح الماركة" (mousedown)="$event.preventDefault()" (click)="clearBrand()">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
-                      </button>
-                    } @else {
-                      <span class="input__chev" aria-hidden="true" [class.is-open]="brandOpen()"></span>
-                    }
-                  </div>
-                  <ul id="pass-brand-list" class="combo" role="listbox" aria-label="الماركات" [class.is-open]="brandOpen() && brandOptions().length > 0">
-                    @for (b of brandOptions(); track b.name; let i = $index) {
-                      <li
-                        [id]="'pass-brand-opt-' + i"
-                        role="option"
-                        class="combo__opt"
-                        [class.is-active]="i === brandActive()"
-                        [attr.aria-selected]="form.controls.brand.value === b.name"
-                        (mousedown)="$event.preventDefault()"
-                        (click)="pickBrand(b.name)"
-                        (mouseenter)="brandActive.set(i)"
-                      >
-                        <span class="fp-latin text-[0.95rem] font-bold tracking-wider text-white">{{ b.name }}</span>
-                        <span class="text-xs text-zinc-500">{{ b.ar }}</span>
-                      </li>
-                    }
-                  </ul>
-                </div>
-
-                <div>
-                  <label class="label" for="pass-model">الموديل والسنة <span class="opt">(اختياري)</span></label>
-                  <input id="pass-model" class="input" formControlName="model" type="text" autocomplete="off" enterkeyhint="done" placeholder="مثلاً: إلنترا 2022" />
-                </div>
-              </div>
-
-              @if (error(); as message) {
+@if (error(); as message) {
                 <div class="fp-alert mt-6" role="alert">
                   {{ message }}
                   @if (accountExists()) {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -10,22 +10,12 @@ import { injectIsBrowser } from '../../../core/platform';
 import { loyaErrorMessage, loyaServerMessage } from '../loya-json';
 import { PassCardComponent } from '../pass-card/pass-card.component';
 import { AuthTab, ExistingAccountLoginError, PassStateService } from '../pass-state.service';
-import { CAR_BRANDS, money } from '../pass.data';
+import { money } from '../pass.data';
 import { RevealDirective } from '../reveal.directive';
 
 function egyptianMobile(control: AbstractControl): ValidationErrors | null {
   const value = String(control.value ?? '').trim();
   return !value || normalizeEgyptianMobile(value) ? null : { mobile: true };
-}
-
-/** Arabic letter variants folded together so "اودي" finds "أودي". */
-function fold(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .replace(/[\s\-]/g, '');
 }
 
 /** Sign in, or sign up + send the subscription request (guests); the apply panel (signed in, no subscription). */
@@ -61,8 +51,6 @@ export class DeskFormComponent {
     phone: ['', [Validators.required, egyptianMobile]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
     password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(64)]],
-    brand: ['', [Validators.maxLength(40)]],
-    model: ['', [Validators.maxLength(60)]],
   });
 
   protected readonly loginSubmitted = signal(false);
@@ -77,17 +65,6 @@ export class DeskFormComponent {
     const typed = this.nameValue().trim();
     const name = typed || this.state.user()?.fullName || '';
     return name.split(/\s+/).slice(0, 2).join(' ');
-  });
-
-  // Brand combobox ------------------------------------------------------------------------------
-  private readonly brandInput = viewChild<ElementRef<HTMLInputElement>>('brandInput');
-  protected readonly brandOpen = signal(false);
-  protected readonly brandActive = signal(0);
-  private readonly brandQuery = toSignal(this.form.controls.brand.valueChanges, { initialValue: '' });
-  protected readonly brandOptions = computed(() => {
-    const q = fold(this.brandQuery().trim());
-    if (!q) return CAR_BRANDS.slice(0, 12);
-    return CAR_BRANDS.filter((b) => fold(b.name).includes(q) || fold(b.ar).includes(q)).slice(0, 8);
   });
 
   protected invalid(name: keyof typeof this.form.controls): boolean {
@@ -121,60 +98,6 @@ export class DeskFormComponent {
     this.loginForm.controls.identifier.setValue(this.form.controls.email.value.trim());
     this.selectTab('login');
     if (this.isBrowser) requestAnimationFrame(() => document.getElementById('pass-login-password')?.focus());
-  }
-
-  // Brand combobox ------------------------------------------------------------------------------
-
-  protected openBrands(): void {
-    this.brandOpen.set(true);
-    this.brandActive.set(0);
-  }
-
-  protected onBrandInput(): void {
-    this.brandOpen.set(true);
-    this.brandActive.set(0);
-  }
-
-  protected onBrandKey(event: KeyboardEvent): void {
-    const count = this.brandOptions().length;
-    switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        if (!this.brandOpen()) this.openBrands();
-        else if (count) this.brandActive.update((i) => (i + 1) % count);
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        if (count) this.brandActive.update((i) => (i - 1 + count) % count);
-        break;
-      case 'Enter':
-        if (this.brandOpen() && count) {
-          event.preventDefault();
-          this.pickBrand(this.brandOptions()[this.brandActive()]!.name);
-        }
-        break;
-      case 'Escape':
-        this.brandOpen.set(false);
-        break;
-    }
-  }
-
-  protected closeBrands(): void {
-    // Let a tap on an option land before the list goes away.
-    setTimeout(() => this.brandOpen.set(false), 120);
-  }
-
-  protected pickBrand(name: string): void {
-    this.form.controls.brand.setValue(name);
-    this.form.controls.brand.markAsTouched();
-    this.brandOpen.set(false);
-    if (this.isBrowser) document.getElementById('pass-model')?.focus();
-  }
-
-  protected clearBrand(): void {
-    this.form.controls.brand.setValue('');
-    this.brandInput()?.nativeElement.focus();
-    this.openBrands();
   }
 
   // Submit --------------------------------------------------------------------------------------
@@ -231,7 +154,6 @@ export class DeskFormComponent {
     const v = this.form.getRawValue();
     const name = v.name.trim().replace(/\s+/g, ' ');
     const phone = normalizeEgyptianMobile(v.phone)!;
-    const car = [v.brand.trim(), v.model.trim()].filter(Boolean).join(' ');
     this.sending.set(true);
     this.error.set(null);
     this.accountExists.set(false);
@@ -240,12 +162,12 @@ export class DeskFormComponent {
     const lead = {
       name,
       phone,
-      carBrand: v.brand.trim(),
-      carModel: v.model.trim(),
+      carBrand: '',
+      carModel: '',
     };
 
     this.state
-      .register({ fullName: name, phoneNumber: phone, email, password: v.password }, car)
+      .register({ fullName: name, phoneNumber: phone, email, password: v.password }, '')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ requested, existingAccount }) => this.finishRequest(requested, existingAccount, lead),
