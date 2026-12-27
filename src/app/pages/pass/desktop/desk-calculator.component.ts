@@ -20,30 +20,24 @@ export class DeskCalculatorComponent {
   protected readonly money = money;
 
   protected readonly washMax = 8;
-  protected readonly visitMax = 8;
 
-  protected readonly washes = signal(2);
-  protected readonly visits = signal(2);
-  protected readonly protection = signal(false);
-  protected readonly bodywork = signal(false);
+  /** Weekly wash: a typical member, and enough for the membership to beat paying per visit. */
+  protected readonly washes = signal(4);
+  protected readonly chemical = signal(false);
+  protected readonly inspection = signal(false);
 
-  /** The plan (Loya, or the prerendered one until it answers) and everyday prices (Forto). */
-  protected readonly data = computed(() => {
-    const plan = this.state.plan();
-    const prices = this.state.prices();
-    return this.state.calcStatus() === 'ready' && prices ? { plan, prices } : null;
-  });
+  /** Loya's plan, once it has answered with the benefit prices the calculator compares. */
+  protected readonly plan = computed(() => (this.state.calcStatus() === 'ready' ? this.state.plan() : null));
 
   private readonly usage = computed<UsageInput>(() => ({
     washesPerMonth: this.washes(),
-    visitsPerYear: this.visits(),
-    protection: this.protection(),
-    bodywork: this.bodywork(),
+    chemical: this.chemical(),
+    inspection: this.inspection(),
   }));
 
   protected readonly current = computed<YearCost>(() => {
-    const d = this.data();
-    return d ? yearCost(d.plan, d.prices, this.usage()) : { regular: 0, member: 0, savings: 0 };
+    const plan = this.plan();
+    return plan ? yearCost(plan, this.usage()) : { regular: 0, member: 0, savings: 0 };
   });
 
   protected readonly savings = computed(() => Math.max(0, this.current().savings));
@@ -59,22 +53,8 @@ export class DeskCalculatorComponent {
 
   protected readonly washFill = computed(() => (this.washes() / this.washMax) * 100);
 
-  /** What one visit is priced at, from the Forto services it stands for. */
-  protected readonly visitHint = computed(() => {
-    const p = this.data()?.prices;
-    const parts = [
-      p?.checkup && `${p.checkup.name} ${money(p.checkup.price)} ج.م`,
-      p?.maintenance && `متوسط صيانة ${money(p.maintenance.price)} ج.م`,
-    ].filter(Boolean);
-    return `كل زيارة = ${parts.join(' + ')}`;
-  });
-
   protected onWashes(event: Event): void {
     this.washes.set(Number((event.target as HTMLInputElement).value));
-  }
-
-  protected stepVisits(by: number): void {
-    this.visits.update((v) => Math.min(this.visitMax, Math.max(0, v + by)));
   }
 
   protected washLabel(n: number): string {
@@ -83,12 +63,5 @@ export class DeskCalculatorComponent {
     if (n === 2) return 'مرتين في الشهر';
     if (n === 4) return 'كل أسبوع';
     return `${n} مرات في الشهر`;
-  }
-
-  protected visitLabel(n: number): string {
-    if (n === 0) return 'ولا زيارة';
-    if (n === 1) return 'زيارة واحدة';
-    if (n === 2) return 'زيارتين';
-    return `${n} زيارات`;
   }
 }

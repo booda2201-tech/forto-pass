@@ -24,7 +24,7 @@ import {
   usageLimit,
 } from './forto-pass.models';
 import { Json, asArray, bool, camelKeys, date, isObject, num, pick, str, unwrap } from './loya-json';
-import { CalcPrices, PassPlan, PlanDiscount, PlanMath, ServicePrice, money } from './pass.data';
+import { CalcPrices, PassPlan, PlanDiscount, PlanMath, PlanSpecial, ServicePrice, ServiceRate, money } from './pass.data';
 
 /*
  * Mapping Loya responses to the page's models.
@@ -37,14 +37,16 @@ import { CalcPrices, PassPlan, PlanDiscount, PlanMath, ServicePrice, money } fro
 // Plans -> what the page shows ---------------------------------------------------------------------
 
 /** Which line of the savings calculator a benefit feeds, guessed from its name (first match wins). */
-type Category = 'check' | 'body' | 'protection' | 'wash' | 'maintenance';
+type Category = 'check' | 'body' | 'protection' | 'chemical' | 'wash' | 'oil' | 'maintenance';
 
 const CATEGORY_RULES: readonly { category: Category; pattern: RegExp }[] = [
   { category: 'check', pattern: /فحص|كشف|عفش|كمبيوتر|check|diagnos|inspect/i },
   { category: 'body', pattern: /سمكر|دهان|body|paint/i },
   { category: 'protection', pattern: /تلميع|حماي|نانو|سيراميك|بوليش|polish|protect|ceramic|ppf/i },
+  { category: 'chemical', pattern: /كيماو|chemical/i },
   { category: 'wash', pattern: /غسيل|غسل|غسلة|wash/i },
-  { category: 'maintenance', pattern: /صيان|ميكانيك|زيت|maint|mechanic|service/i },
+  { category: 'oil', pattern: /زيت|فلتر|oil|filter/i },
+  { category: 'maintenance', pattern: /صيان|ميكانيك|maint|mechanic|service/i },
 ];
 
 function categoryOf(b: SubscriptionPlanBenefitDto): Category | null {
@@ -121,30 +123,49 @@ export function mapPlan(plan: SubscriptionPlanDto): PassPlan {
 
   const included: string[] = [];
   const discounts: PlanDiscount[] = [];
-  const math: PlanMath = { washes: 0, checks: 0, extraWashOff: 0, maintenanceOff: 0, protectionOff: 0, bodyOff: 0 };
+  const specials: PlanSpecial[] = [];
+  const math: PlanMath = { wash: null, oil: null, chemical: null, checks: 0, checkName: null, checkPrice: 0 };
+
+  const rateOf = (name: string, regular: number, member: number): ServiceRate => ({ name, regular, member });
 
   for (const b of benefits) {
     const name = b.nameAr || b.nameEn || b.descriptionAr || '';
     if (!name) continue;
     const category = categoryOf(b);
     const pct = b.percentage ?? 0;
-    const kind = pct > 0 ? 'percentage' : (b.fixedAmount ?? 0) > 0 ? 'fixed' : (benefitKind(b.benefitType) ?? 'free');
+    const special = b.specialPrice ?? 0;
+    const original = b.originalPrice ?? 0;
+    const kind =
+      pct > 0
+        ? 'percentage'
+        : (b.fixedAmount ?? 0) > 0
+          ? 'fixed'
+          : special > 0 || benefitKind(b.benefitType) === 'special'
+            ? 'special'
+            : (benefitKind(b.benefitType) ?? 'free');
 
     if (kind === 'percentage') {
       discounts.push({ label: name, value: Math.round(pct) });
-      const off = Math.min(1, pct / 100);
-      if (category === 'wash') math.extraWashOff = Math.max(math.extraWashOff, off);
-      if (category === 'maintenance') math.maintenanceOff = Math.max(math.maintenanceOff, off);
-      if (category === 'protection') math.protectionOff = Math.max(math.protectionOff, off);
-      if (category === 'body') math.bodyOff = Math.max(math.bodyOff, off);
     } else if (kind === 'fixed') {
       included.push(`${name} — خصم ${money(b.fixedAmount ?? 0)} ج.م`);
+    } else if (kind === 'special') {
+      const member = special > 0 ? special : original;
+      const regular = original > 0 ? original : member;
+      specials.push({ label: name, regular, member });
+      if (regular > 0 && member >= 0) {
+        if (category === 'wash') math.wash = rateOf(name, regular, member);
+        if (category === 'oil' || category === 'maintenance') math.oil = rateOf(name, regular, member);
+        if (category === 'chemical') math.chemical = rateOf(name, regular, member);
+      }
     } else {
       const usage = usageText(b);
       included.push(usage ? `${name} (${usage})` : name);
       const count = perYear(b, durationDays);
-      if (category === 'wash') math.washes += Number.isFinite(count) ? Math.round(count) : 1000;
-      if (category === 'check') math.checks += Number.isFinite(count) ? Math.round(count) : 1000;
+      if (category === 'check') {
+        math.checks += Number.isFinite(count) ? Math.round(count) : 1000;
+        math.checkName = name;
+        if (original > 0) math.checkPrice = original;
+      }
     }
   }
 
@@ -158,6 +179,7 @@ export function mapPlan(plan: SubscriptionPlanDto): PassPlan {
     period: periodLabel(durationDays),
     included,
     discounts,
+    specials,
     math,
     benefits,
   };
@@ -171,7 +193,7 @@ export function pickMembershipPlan(plans: readonly PassPlan[]): PassPlan | null 
 
 /** The calculator's everyday prices from Forto's priced, active services (sorted by category). */
 function toCalcPrices(branches: ApiBranch[]): CalcPrices {
-  const found: Record<Category, ServicePrice[]> = { check: [], body: [], protection: [], wash: [], maintenance: [] };
+  const found: Record<Category, ServicePrice[]> = { check: [], body: [], protection: [], chemical: [], wash: [], oil: [], maintenance: [] };
   for (const branch of branches) {
     if (branch.isActive === false) continue;
     for (const center of branch.centers ?? []) {
@@ -302,9 +324,11 @@ export function mapBenefit(raw: unknown, index: number): MemberBenefit {
   const o = camelKeys<Json>(raw);
   const percentage = num(o, 'percentage', 'discountPercentage', 'benefit.percentage', 'planBenefit.percentage');
   const fixedAmount = num(o, 'fixedAmount', 'discountAmount', 'benefit.fixedAmount', 'planBenefit.fixedAmount');
+  const specialPrice = num(o, 'specialPrice', 'memberPrice', 'benefit.specialPrice', 'planBenefit.specialPrice');
+  const originalPrice = num(o, 'originalPrice', 'regularPrice', 'benefit.originalPrice', 'planBenefit.originalPrice');
   const kind =
     benefitKind(pick(o, 'benefitType', 'type', 'benefit.benefitType', 'planBenefit.benefitType')) ??
-    ((percentage ?? 0) > 0 ? 'percentage' : (fixedAmount ?? 0) > 0 ? 'fixed' : null);
+    ((percentage ?? 0) > 0 ? 'percentage' : (fixedAmount ?? 0) > 0 ? 'fixed' : (specialPrice ?? 0) > 0 ? 'special' : null);
   const usage = usageLimit(pick(o, 'usageLimitType', 'limitType', 'benefit.usageLimitType', 'planBenefit.usageLimitType'));
   const unlimited = bool(o, 'isUnlimited', 'unlimited') ?? usage?.period === 'unlimited';
   const limit = num(o, 'usageLimit', 'limit', 'totalAllowed', 'allowedQuantity', 'maxUses', 'totalQuantity', 'quantity', 'benefit.usageLimit', 'planBenefit.usageLimit');
@@ -320,6 +344,8 @@ export function mapBenefit(raw: unknown, index: number): MemberBenefit {
     kind,
     percentage,
     fixedAmount,
+    specialPrice,
+    originalPrice,
     unlimited,
     limit: unlimited ? null : limit,
     used,
@@ -341,9 +367,18 @@ export function benefitsFromPlan(plan: PassPlan): MemberBenefit[] {
       key: `p${b.id ?? i}`,
       name: b.nameAr || b.nameEn || 'ميزة',
       description: b.descriptionAr ?? null,
-      kind: (b.percentage ?? 0) > 0 ? 'percentage' : (b.fixedAmount ?? 0) > 0 ? 'fixed' : benefitKind(b.benefitType),
+      kind:
+        (b.percentage ?? 0) > 0
+          ? 'percentage'
+          : (b.fixedAmount ?? 0) > 0
+            ? 'fixed'
+            : (b.specialPrice ?? 0) > 0
+              ? 'special'
+              : benefitKind(b.benefitType),
       percentage: b.percentage ?? null,
       fixedAmount: b.fixedAmount ?? null,
+      specialPrice: b.specialPrice ?? null,
+      originalPrice: b.originalPrice ?? null,
       unlimited,
       limit: unlimited ? null : (b.usageLimit ?? null),
       used: null,

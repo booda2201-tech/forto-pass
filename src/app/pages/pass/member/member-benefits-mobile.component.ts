@@ -53,6 +53,7 @@ export class MemberBenefitsMobileComponent {
   protected tileValue(b: MemberBenefit): TileValue {
     if (b.kind === 'percentage' && b.percentage != null) return { big: `${Math.round(b.percentage)}%`, unit: 'خصم' };
     if (b.kind === 'fixed' && b.fixedAmount != null) return { big: money(b.fixedAmount), unit: 'ج.م خصم' };
+    if (b.kind === 'special' && b.specialPrice != null) return { big: money(b.specialPrice), unit: 'ج.م' };
     if (b.unlimited) return { big: '∞', unit: 'استخدام' };
     if (b.limit != null) return { big: `${b.limit}`, unit: 'استخدام' };
     return { big: '—', unit: '' };

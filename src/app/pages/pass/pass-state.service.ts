@@ -10,7 +10,7 @@ import { FortoPassApi, benefitsFromPlan, pickMembershipPlan } from './forto-pass
 import { FortoPassAuth } from './forto-pass-auth.service';
 import { LoyaUser, MemberBenefit, MemberCard, MemberDetails, MemberSubscription, RegisterRequest, SubscriptionStatus } from './forto-pass.models';
 import { isUnauthorized, loyaErrorMessage } from './loya-json';
-import { CalcPrices, FALLBACK_PLAN, PassPlan, hasAnyPrice } from './pass.data';
+import { CalcPrices, FALLBACK_PLAN, PassPlan, hasAnyPrice, hasCalcMath } from './pass.data';
 import { PlanFeature, planFeatures, planHighlights } from './plan-features';
 
 /** loading: not answered yet (also the prerendered HTML) · ready: data shown · unavailable: none to show. */
@@ -70,12 +70,12 @@ export class PassStateService {
   readonly prices = signal<CalcPrices | null>(null);
   readonly pricesStatus = signal<LoadStatus>('loading');
 
-  /** The calculator needs the plan and the everyday prices. */
+  /** The calculator needs Loya's plan, with the original and member prices of its benefits. */
   readonly calcStatus = computed<LoadStatus>(() => {
     const plan = this.planStatus();
-    const prices = this.pricesStatus();
-    if (plan === 'unavailable' || prices === 'unavailable') return 'unavailable';
-    return prices === 'ready' ? 'ready' : 'loading';
+    if (plan === 'unavailable') return 'unavailable';
+    if (plan !== 'ready') return 'loading';
+    return hasCalcMath(this.plan()) ? 'ready' : 'unavailable';
   });
 
   readonly topDiscount = computed(() => Math.max(0, ...this.plan().discounts.map((d) => d.value)));

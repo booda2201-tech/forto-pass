@@ -2,8 +2,7 @@ import { SubscriptionPlanBenefitDto } from './forto-pass.models';
 
 /**
  * The Forto Pass page's shapes and fixed copy. The plan, its price and benefits come from the Loya
- * API, and the everyday service prices the calculator compares against come from the Forto API.
- * FALLBACK_PLAN only fills the prerendered HTML until the browser has Loya's answer.
+ * API. FALLBACK_PLAN only fills the prerendered HTML until the browser has Loya's answer.
  */
 
 export interface PlanDiscount {
@@ -12,17 +11,30 @@ export interface PlanDiscount {
   value: number;
 }
 
+/** A service the membership sells at a special price. */
+export interface PlanSpecial {
+  label: string;
+  regular: number;
+  member: number;
+}
+
+/** Everyday price vs. the member's price for one calculator line. */
+export interface ServiceRate {
+  name: string;
+  regular: number;
+  member: number;
+}
+
 /** What the calculator needs to price a year of visits with the membership. */
 export interface PlanMath {
-  /** Washes included in the year. */
-  washes: number;
-  /** Computer diagnostics + suspension checks included in the year. */
+  wash: ServiceRate | null;
+  oil: ServiceRate | null;
+  chemical: ServiceRate | null;
+  /** Free inspections included in the year. */
   checks: number;
-  /** Discounts as fractions (0.15 = 15%). */
-  extraWashOff: number;
-  maintenanceOff: number;
-  protectionOff: number;
-  bodyOff: number;
+  checkName: string | null;
+  /** Everyday inspection price; 0 when Loya does not send one. */
+  checkPrice: number;
 }
 
 export interface PassPlan {
@@ -42,6 +54,7 @@ export interface PassPlan {
   featured?: boolean;
   included: string[];
   discounts: PlanDiscount[];
+  specials: PlanSpecial[];
   math: PlanMath;
   /** The benefits as Loya sent them (the member dashboard falls back to these). */
   benefits: SubscriptionPlanBenefitDto[];
@@ -52,25 +65,27 @@ export const FOUNDERS_LIMIT = 50;
 /** Forto's annual membership as the prerendered HTML shows it, before the browser loads it from Loya. */
 export const FALLBACK_PLAN: PassPlan = {
   id: null,
-  name: 'Forto Annual Membership',
+  name: 'عضوية فورتو السنوية',
   cardLabel: 'ANNUAL',
-  tagline: 'عضوية سنوية واحدة فيها كل اللي عربيتك محتاجاه',
-  price: 6900,
+  tagline: 'عضوية فورتو السنوية بأسعار خاصة لخدمات غسيل السيارات وتغيير الزيت والفلتر، وفحص مجاني واحد قبل البيع أو الشراء خلال الاشتراك.',
+  price: 3000,
   durationDays: 365,
   period: 'سنة',
-  included: [
-    '24 غسلة خارجي وداخلي (غسلتين كل شهر)',
-    'فحص كمبيوتر + كشف عفشة مرتين في السنة',
-    'غسيل موتور بالبخار مرة في السنة',
-    'أولوية في حجز المواعيد',
+  included: ['فحص السيارة قبل البيع والشراء (مرة طول مدة الاشتراك)'],
+  discounts: [],
+  specials: [
+    { label: 'غسيل داخلي وخارجي', regular: 400, member: 300 },
+    { label: 'تغيير زيت وفلتر', regular: 300, member: 200 },
+    { label: 'غسيل كيماوي', regular: 3000, member: 1970 },
   ],
-  discounts: [
-    { label: 'الصيانة والميكانيكا', value: 15 },
-    { label: 'السمكرة والدهان', value: 15 },
-    { label: 'التلميع والحماية', value: 20 },
-    { label: 'غسيل إضافي', value: 25 },
-  ],
-  math: { washes: 24, checks: 2, extraWashOff: 0.25, maintenanceOff: 0.15, protectionOff: 0.2, bodyOff: 0.15 },
+  math: {
+    wash: { name: 'غسيل داخلي وخارجي', regular: 400, member: 300 },
+    oil: { name: 'تغيير زيت وفلتر', regular: 300, member: 200 },
+    chemical: { name: 'غسيل كيماوي', regular: 3000, member: 1970 },
+    checks: 1,
+    checkName: 'فحص السيارة قبل البيع والشراء',
+    checkPrice: 0,
+  },
   benefits: [],
 };
 
@@ -99,9 +114,14 @@ export function hasAnyPrice(p: CalcPrices): boolean {
 
 export interface UsageInput {
   washesPerMonth: number;
-  visitsPerYear: number;
-  protection: boolean;
-  bodywork: boolean;
+  chemical: boolean;
+  inspection: boolean;
+}
+
+/** True when the plan has at least one priced line the calculator can compare. Oil is left out: its price depends on the car. */
+export function hasCalcMath(plan: PassPlan): boolean {
+  const m = plan.math;
+  return !!(m.wash || m.chemical || (m.checks > 0 && m.checkPrice > 0));
 }
 
 export interface YearCost {
@@ -121,24 +141,18 @@ export function monthlyPrice(plan: PassPlan): number | null {
 }
 
 /** A year of the visitor's usage, paid as usual vs. paid with this membership. */
-export function yearCost(plan: PassPlan, prices: CalcPrices, u: UsageInput): YearCost {
+export function yearCost(plan: PassPlan, u: UsageInput): YearCost {
   const m = plan.math;
-  const wash = prices.wash?.price ?? 0;
-  const checkup = prices.checkup?.price ?? 0;
-  const maintenance = prices.maintenance?.price ?? 0;
-  const protection = u.protection ? (prices.protection?.price ?? 0) : 0;
-  const bodywork = u.bodywork ? (prices.bodywork?.price ?? 0) : 0;
   const washes = u.washesPerMonth * 12;
+  const washRegular = m.wash?.regular ?? 0;
+  const washMember = m.wash?.member ?? washRegular;
+  const chemicalRegular = u.chemical ? (m.chemical?.regular ?? 0) : 0;
+  const chemicalMember = u.chemical ? (m.chemical?.member ?? chemicalRegular) : 0;
+  const inspectRegular = u.inspection ? m.checkPrice : 0;
+  const inspectMember = u.inspection ? (m.checks > 0 ? 0 : m.checkPrice) : 0;
 
-  const regular = washes * wash + u.visitsPerYear * (checkup + maintenance) + protection + bodywork;
-
-  const member =
-    yearlyPrice(plan) +
-    Math.max(0, washes - m.washes) * wash * (1 - m.extraWashOff) +
-    Math.max(0, u.visitsPerYear - m.checks) * checkup +
-    u.visitsPerYear * maintenance * (1 - m.maintenanceOff) +
-    protection * (1 - m.protectionOff) +
-    bodywork * (1 - m.bodyOff);
+  const regular = washes * washRegular + chemicalRegular + inspectRegular;
+  const member = yearlyPrice(plan) + washes * washMember + chemicalMember + inspectMember;
 
   return { regular: Math.round(regular), member: Math.round(member), savings: Math.round(regular - member) };
 }

@@ -42,10 +42,11 @@ export function kindLabel(kind: BenefitKind | null): string {
   return kind ? BENEFIT_KIND_LABEL[kind] : 'ميزة';
 }
 
-/** The benefit's headline value: "15%", "100 ج.م", "مجاناً". */
+/** The benefit's headline value: "15%", "100 ج.م", "300 ج.م", "مجاناً". */
 export function benefitValue(b: MemberBenefit): string {
   if (b.kind === 'percentage' && b.percentage != null) return `${Math.round(b.percentage)}%`;
   if (b.kind === 'fixed' && b.fixedAmount != null) return `${money(b.fixedAmount)} ج.م`;
+  if (b.kind === 'special' && b.specialPrice != null) return `${money(b.specialPrice)} ج.م`;
   if (b.kind === 'free') return 'مجاناً';
   return '';
 }

@@ -75,6 +75,20 @@
             </div>
           }
 
+          @if (p.specials.length) {
+            <div>
+              <p class="plan__heading">أسعار خاصة للأعضاء</p>
+              <ul class="plan__discounts">
+                @for (s of p.specials; track s.label) {
+                  <li>
+                    <span>{{ s.label }}</span>
+                    <strong class="fp-latin">{{ money(s.member) }} <small>بدل {{ money(s.regular) }}</small></strong>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
           @if (p.discounts.length) {
             <div>
               <p class="plan__heading">خصومات حصرية</p>

@@ -193,6 +193,12 @@
       font-weight: 800;
       line-height: 1.2;
       color: var(--fp-brand-soft);
+
+      small {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #a1a1aa;
+      }
     }
   }
 }

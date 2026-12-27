@@ -32,14 +32,24 @@ export function planFeatures(plan: PassPlan): PlanFeature[] {
   }
   return [
     ...plan.included.map((text, i): PlanFeature => ({ key: `i${i}`, name: text, kind: 'free', value: 'مجاناً', note: null, description: null })),
+    ...plan.specials.map((s, i): PlanFeature => ({
+      key: `s${i}`,
+      name: s.label,
+      kind: 'special',
+      value: `${s.member} ج.م`,
+      note: `بدل ${s.regular} ج.م`,
+      description: null,
+    })),
     ...plan.discounts.map((d, i): PlanFeature => ({ key: `d${i}`, name: d.label, kind: 'percentage', value: `${d.value}%`, note: null, description: null })),
   ];
 }
 
 /** The few benefits worth a badge: the biggest discounts and the free services, alternating. */
 export function planHighlights(features: readonly PlanFeature[], max = 4): PlanFeature[] {
-  const discounts = features.filter((f) => f.kind === 'percentage').sort((a, b) => parseFloat(b.value) - parseFloat(a.value));
-  const others = features.filter((f) => f.kind !== 'percentage');
+  const discounts = features
+    .filter((f) => f.kind === 'percentage' || f.kind === 'special')
+    .sort((a, b) => parseFloat(b.value) - parseFloat(a.value));
+  const others = features.filter((f) => f.kind !== 'percentage' && f.kind !== 'special');
   const picked: PlanFeature[] = [];
   for (let i = 0; picked.length < max && (i < discounts.length || i < others.length); i++) {
     const d = discounts[i];

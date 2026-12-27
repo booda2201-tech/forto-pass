@@ -4,7 +4,7 @@
  * read by the mapper functions in forto-pass-api.service.ts into the view models below.
  */
 
-/** `BenefitType` in the OpenAPI file (1, 2, 3). */
+/** `BenefitType` in the OpenAPI file (1, 2, 3). Loya also sends the names as strings. */
 export enum BenefitType {
   Percentage = 1,
   FixedAmount = 2,
@@ -20,7 +20,7 @@ export enum UsageLimitType {
   PerMonth = 5,
 }
 
-export type BenefitKind = 'percentage' | 'fixed' | 'free';
+export type BenefitKind = 'percentage' | 'fixed' | 'free' | 'special';
 export type UsagePeriod = 'unlimited' | 'total' | 'day' | 'week' | 'month';
 
 /**
@@ -38,6 +38,7 @@ export const BENEFIT_KIND_LABEL: Record<BenefitKind, string> = {
   percentage: 'خصم بنسبة',
   fixed: 'خصم بمبلغ',
   free: 'خدمة مجانية',
+  special: 'سعر خاص',
 };
 
 /** What each UsageLimitType means, and how it is said in Arabic. Change it here if Loya differs. */
@@ -54,6 +55,7 @@ export function benefitKind(type: unknown): BenefitKind | null {
   if (typeof type !== 'string' || !type) return null;
   if (/^\d+$/.test(type)) return BENEFIT_TYPE_MAP[Number(type)] ?? null;
   if (/percent/i.test(type)) return 'percentage';
+  if (/special/i.test(type)) return 'special';
   if (/fixed|amount/i.test(type)) return 'fixed';
   if (/free|quantity/i.test(type)) return 'free';
   return null;
@@ -85,6 +87,10 @@ export interface SubscriptionPlanBenefitDto {
   benefitType?: BenefitType | number | string | null;
   percentage?: number | null;
   fixedAmount?: number | null;
+  /** Member price when benefitType is SpecialPrice. */
+  specialPrice?: number | null;
+  /** Everyday price of that service, as Loya sends it. */
+  originalPrice?: number | null;
   usageLimitType?: UsageLimitType | number | string | null;
   usageLimit?: number | null;
   sortOrder?: number | null;
@@ -192,6 +198,8 @@ export interface MemberBenefit {
   kind: BenefitKind | null;
   percentage: number | null;
   fixedAmount: number | null;
+  specialPrice: number | null;
+  originalPrice: number | null;
   unlimited: boolean;
   /** Uses allowed in the period; null when unknown. */
   limit: number | null;
